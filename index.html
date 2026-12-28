@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f766e" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Bioimpedância" />
+  <meta name="description" content="Compare mês a mês a variação absoluta em kg de músculo e gordura da sua bioimpedância." />
+  <title>Comparador de Bioimpedância</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230f766e'/%3E%3Cpath d='M18 40L28 28L36 34L46 20' stroke='%23ffffff' stroke-width='5' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3Ccircle cx='46' cy='20' r='4' fill='%235eead4'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="topbar-brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 17l6-6 4 4 8-8" />
+            <path d="M17 7h4v4" />
+          </svg>
+        </div>
+        <div>
+          <h1>Bioimpedância</h1>
+          <p class="subtitle">Variação absoluta de músculo e gordura</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button type="button" id="btnExample" class="btn-ghost" title="Preencher com exemplo">Exemplo</button>
+        <button type="button" id="btnClear" class="btn-ghost" title="Limpar campos">Limpar</button>
+      </div>
+    </header>
+
+    <main class="content">
+      <!-- FORMULÁRIO DE COMPARAÇÃO -->
+      <section class="card inputs-card" aria-label="Dados dos exames">
+        <div class="card-header-row">
+          <h2>Informe os dois exames</h2>
+          <button type="button" id="btnShiftMonth" class="btn-chip" title="Move os dados do Mês Atual para o Mês Anterior">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14" />
+              <path d="M12 5l-7 7 7 7" />
+            </svg>
+            Novo mês
+          </button>
+        </div>
+
+        <div class="months-grid">
+          <!-- MÊS ANTERIOR -->
+          <div class="month-panel month-prev">
+            <div class="month-panel-header">
+              <span class="month-badge badge-prev">Mês Anterior</span>
+              <input
+                type="text"
+                id="prevLabel"
+                class="label-input"
+                placeholder="Ex: Nov/2026"
+                aria-label="Rótulo do mês anterior"
+                maxlength="20"
+              />
+            </div>
+
+            <div class="field-group">
+              <label for="prevWeight">Peso (kg)</label>
+              <div class="input-wrap">
+                <input
+                  type="text"
+                  inputmode="decimal"
+                  enterkeyhint="next"
+                  autocomplete="off"
+                  id="prevWeight"
+                  placeholder="Ex: 80,0"
+                />
+                <span class="unit">kg</span>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label for="prevFat">Gordura corporal (%)</label>
+              <div class="input-wrap">
+                <input
+                  type="text"
+                  inputmode="decimal"
+                  enterkeyhint="next"
+                  autocomplete="off"
+                  id="prevFat"
+                  placeholder="Ex: 30,0"
+                />
+                <span class="unit">%</span>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label for="prevMuscle">Músculo esquelético (%)</label>
+              <div class="input-wrap">
+                <input
+                  type="text"
+                  inputmode="decimal"
+                  enterkeyhint="next"
+                  autocomplete="off"
+                  id="prevMuscle"
+                  placeholder="Ex: 30,0"
+                />
+                <span class="unit">%</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- MÊS ATUAL -->
+          <div class="month-panel month-curr">
+            <div class="month-panel-header">
+              <span class="month-badge badge-curr">Mês Atual</span>
+              <input
+                type="text"
+                id="currLabel"
+                class="label-input"
+                placeholder="Ex: Dez/2026"
+                aria-label="Rótulo do mês atual"
+                maxlength="20"
+              />
+            </div>
+
+            <div class="field-group">
+              <label for="currWeight">Peso (kg)</label>
+              <div class="input-wrap">
+                <input
+                  type="text"
+                  inputmode="decimal"
+                  enterkeyhint="next"
+                  autocomplete="off"
+                  id="currWeight"
+                  placeholder="Ex: 80,0"
+                />
+                <span class="unit">kg</span>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label for="currFat">Gordura corporal (%)</label>
+              <div class="input-wrap">
+                <input
+                  type="text"
+                  inputmode="decimal"
+                  enterkeyhint="next"
+                  autocomplete="off"
+                  id="currFat"
+                  placeholder="Ex: 28,75"
+                />
+                <span class="unit">%</span>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label for="currMuscle">Músculo esquelético (%)</label>
+              <div class="input-wrap">
+                <input
+                  type="text"
+                  inputmode="decimal"
+                  enterkeyhint="done"
+                  autocomplete="off"
+                  id="currMuscle"
+                  placeholder="Ex: 31,25"
+                />
+                <span class="unit">%</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="validationWarning" class="alert-warning hidden" role="alert"></div>
+      </section>
+
+      <!-- RESULTADOS -->
+      <section id="resultsSection" class="results-section hidden" aria-live="polite">
+        <!-- RESUMO EM FRASE -->
+        <div id="summaryBanner" class="summary-banner">
+          <div class="summary-eyebrow">Resumo da evolução</div>
+          <p id="summaryHeadline" class="summary-headline"></p>
+        </div>
+
+        <!-- CARDS DE VARIAÇÃO ABSOLUTA -->
+        <div class="kpi-grid">
+          <article id="kpiMuscle" class="kpi-card">
+            <div class="kpi-top">
+              <span class="kpi-title">Músculo Esquelético</span>
+              <span id="muscleStatusPill" class="status-pill"></span>
+            </div>
+            <div id="muscleDeltaKg" class="kpi-value"></div>
+            <div id="muscleDetail" class="kpi-sub"></div>
+            <div id="musclePctDelta" class="kpi-meta"></div>
+          </article>
+
+          <article id="kpiFat" class="kpi-card">
+            <div class="kpi-top">
+              <span class="kpi-title">Gordura Corporal</span>
+              <span id="fatStatusPill" class="status-pill"></span>
+            </div>
+            <div id="fatDeltaKg" class="kpi-value"></div>
+            <div id="fatDetail" class="kpi-sub"></div>
+            <div id="fatPctDelta" class="kpi-meta"></div>
+          </article>
+
+          <article id="kpiWeight" class="kpi-card kpi-card-full">
+            <div class="kpi-top">
+              <span class="kpi-title">Peso Total na Balança</span>
+              <span id="weightStatusPill" class="status-pill neutral"></span>
+            </div>
+            <div class="kpi-row-inline">
+              <div id="weightDeltaKg" class="kpi-value"></div>
+              <div id="weightDetail" class="kpi-sub"></div>
+            </div>
+          </article>
+        </div>
+
+        <!-- BARRAS DE COMPOSIÇÃO + TABELA -->
+        <section class="card breakdown-card">
+          <div class="card-header-row">
+            <h2>Composição absoluta (kg)</h2>
+            <button type="button" id="btnShare" class="btn-chip">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="18" cy="5" r="3" />
+                <circle cx="6" cy="12" r="3" />
+                <circle cx="18" cy="19" r="3" />
+                <line x1="8.59" y1="13.51" x2="15.42" y2="17.49" />
+                <line x1="15.41" y1="6.51" x2="8.59" y2="10.49" />
+              </svg>
+              Copiar resumo
+            </button>
+          </div>
+
+          <div class="bars-block">
+            <div class="bar-row">
+              <div class="bar-labels">
+                <span id="barPrevLabel" class="bar-name">Mês Anterior</span>
+                <span id="barPrevTotal" class="bar-total"></span>
+              </div>
+              <div class="stacked-bar" id="barPrev">
+                <div class="seg seg-muscle" id="barPrevMuscle"></div>
+                <div class="seg seg-fat" id="barPrevFat"></div>
+                <div class="seg seg-other" id="barPrevOther"></div>
+              </div>
+            </div>
+
+            <div class="bar-row">
+              <div class="bar-labels">
+                <span id="barCurrLabel" class="bar-name">Mês Atual</span>
+                <span id="barCurrTotal" class="bar-total"></span>
+              </div>
+              <div class="stacked-bar" id="barCurr">
+                <div class="seg seg-muscle" id="barCurrMuscle"></div>
+                <div class="seg seg-fat" id="barCurrFat"></div>
+                <div class="seg seg-other" id="barCurrOther"></div>
+              </div>
+            </div>
+
+            <div class="bar-legend">
+              <span><i class="dot dot-muscle"></i>Músculo esquelético</span>
+              <span><i class="dot dot-fat"></i>Gordura</span>
+              <span><i class="dot dot-other"></i>Outros (água, ossos, órgãos)</span>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="breakdown-table">
+              <thead>
+                <tr>
+                  <th>Componente</th>
+                  <th id="thPrev">Anterior</th>
+                  <th id="thCurr">Atual</th>
+                  <th>Variação</th>
+                </tr>
+              </thead>
+              <tbody id="breakdownBody"></tbody>
+            </table>
+          </div>
+
+          <p class="footnote">
+            Cálculo: <code>Gordura (kg) = Peso × (% Gordura / 100)</code> e <code>Músculo (kg) = Peso × (% Músculo / 100)</code>.
+            “Outros” representa água, ossos, pele e órgãos (o restante do peso corporal).
+          </p>
+        </section>
+
+        <!-- AÇÃO SALVAR NO HISTÓRICO -->
+        <div class="save-bar">
+          <button type="button" id="btnSaveHistory" class="btn-primary">
+            Salvar mês atual no histórico
+          </button>
+        </div>
+      </section>
+
+      <!-- ESTADO VAZIO -->
+      <section id="emptyState" class="card empty-state">
+        <div class="empty-icon" aria-hidden="true">⚖️</div>
+        <h3>Preencha os dois meses acima</h3>
+        <p>
+          Digite o peso, o % de gordura e o % de músculo do mês anterior e do mês atual para ver exatamente quantos quilos você ganhou ou perdeu de cada um.
+        </p>
+        <button type="button" id="btnEmptyExample" class="btn-secondary">
+          Ver um exemplo (+1 kg músculo / -1 kg gordura)
+        </button>
+      </section>
+
+      <!-- HISTÓRICO LOCAL -->
+      <section class="card history-card">
+        <div class="card-header-row">
+          <div>
+            <h2>Histórico salvo no celular</h2>
+            <p class="history-sub">Salvo apenas neste navegador. Toque para usar na comparação.</p>
+          </div>
+          <button type="button" id="btnClearHistory" class="btn-ghost btn-danger-text hidden">Limpar tudo</button>
+        </div>
+
+        <div id="historyEmpty" class="history-empty">
+          Nenhum exame salvo ainda. Após preencher o mês atual, toque em “Salvar mês atual no histórico”.
+        </div>
+
+        <ul id="historyList" class="history-list"></ul>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p>Os seus dados ficam salvos localmente no seu aparelho e não são enviados para nenhum servidor.</p>
+    </footer>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
