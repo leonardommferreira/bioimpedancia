@@ -38,13 +38,6 @@
       <section class="card inputs-card" aria-label="Dados dos exames">
         <div class="card-header-row">
           <h2>Informe os dois exames</h2>
-          <button type="button" id="btnShiftMonth" class="btn-chip" title="Move os dados do Mês Atual para o Mês Anterior">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M5 12h14" />
-              <path d="M12 5l-7 7 7 7" />
-            </svg>
-            Novo mês
-          </button>
         </div>
 
         <div class="months-grid">
@@ -281,13 +274,6 @@
             “Outros” representa água, ossos, pele e órgãos (o restante do peso corporal).
           </p>
         </section>
-
-        <!-- AÇÃO SALVAR NO HISTÓRICO -->
-        <div class="save-bar">
-          <button type="button" id="btnSaveHistory" class="btn-primary">
-            Salvar mês atual no histórico
-          </button>
-        </div>
       </section>
 
       <!-- ESTADO VAZIO -->
@@ -301,27 +287,10 @@
           Ver um exemplo (+1 kg músculo / -1 kg gordura)
         </button>
       </section>
-
-      <!-- HISTÓRICO LOCAL -->
-      <section class="card history-card">
-        <div class="card-header-row">
-          <div>
-            <h2>Histórico salvo no celular</h2>
-            <p class="history-sub">Salvo apenas neste navegador. Toque para usar na comparação.</p>
-          </div>
-          <button type="button" id="btnClearHistory" class="btn-ghost btn-danger-text hidden">Limpar tudo</button>
-        </div>
-
-        <div id="historyEmpty" class="history-empty">
-          Nenhum exame salvo ainda. Após preencher o mês atual, toque em “Salvar mês atual no histórico”.
-        </div>
-
-        <ul id="historyList" class="history-list"></ul>
-      </section>
     </main>
 
     <footer class="footer">
-      <p>Os seus dados ficam salvos localmente no seu aparelho e não são enviados para nenhum servidor.</p>
+      <p>Cálculo feito 100% no seu navegador. Nenhum dado é salvo ou enviado.</p>
     </footer>
   </div>
 

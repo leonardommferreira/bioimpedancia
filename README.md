@@ -19,6 +19,5 @@ E destaca diretamente a variação absoluta em quilos entre os dois meses (ex.: 
 ## Recursos
 
 - Feito para celular (teclado numérico decimal, aceita vírgula ou ponto)
-- Botão **Novo mês** para mover o Mês Atual para o Mês Anterior em 1 toque
-- Histórico salvo localmente no navegador (`localStorage`), sem envio de dados para servidores
+- Sempre abre limpo para uma nova análise, sem salvar dados no navegador
 - Botão para copiar ou compartilhar o resumo da evolução

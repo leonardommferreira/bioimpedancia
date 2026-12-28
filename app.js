@@ -1,8 +1,6 @@
 (() => {
   "use strict";
 
-  const STORAGE_KEY_FORM = "bioimpedancia_form_v1";
-  const STORAGE_KEY_HISTORY = "bioimpedancia_history_v1";
   const EPSILON = 0.005; // 5g threshold for "estável"
 
   const els = {
@@ -55,13 +53,7 @@
     btnExample: document.getElementById("btnExample"),
     btnEmptyExample: document.getElementById("btnEmptyExample"),
     btnClear: document.getElementById("btnClear"),
-    btnShiftMonth: document.getElementById("btnShiftMonth"),
     btnShare: document.getElementById("btnShare"),
-    btnSaveHistory: document.getElementById("btnSaveHistory"),
-    btnClearHistory: document.getElementById("btnClearHistory"),
-
-    historyList: document.getElementById("historyList"),
-    historyEmpty: document.getElementById("historyEmpty"),
     toast: document.getElementById("toast"),
   };
 
@@ -115,10 +107,6 @@
     return `${sign}${fmtNum(abs, 1)} p.p.`;
   }
 
-  function fmtInputValue(num) {
-    return String(num).replace(".", ",");
-  }
-
   function computeMonth(weight, fatPct, musclePct) {
     const fatKg = weight * (fatPct / 100);
     const muscleKg = weight * (musclePct / 100);
@@ -136,46 +124,6 @@
         .replace(".", "")
         .replace(/^./, (c) => c.toUpperCase());
     return { prev: fmt(prev), curr: fmt(now) };
-  }
-
-  function readFormState() {
-    return {
-      prevLabel: els.prevLabel.value,
-      prevWeight: els.prevWeight.value,
-      prevFat: els.prevFat.value,
-      prevMuscle: els.prevMuscle.value,
-      currLabel: els.currLabel.value,
-      currWeight: els.currWeight.value,
-      currFat: els.currFat.value,
-      currMuscle: els.currMuscle.value,
-    };
-  }
-
-  function saveFormState() {
-    try {
-      localStorage.setItem(STORAGE_KEY_FORM, JSON.stringify(readFormState()));
-    } catch (_) {
-      // Ignore storage errors (private mode / quota)
-    }
-  }
-
-  function loadFormState() {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY_FORM);
-      if (!raw) return;
-      const data = JSON.parse(raw);
-      if (!data || typeof data !== "object") return;
-      els.prevLabel.value = data.prevLabel || "";
-      els.prevWeight.value = data.prevWeight || "";
-      els.prevFat.value = data.prevFat || "";
-      els.prevMuscle.value = data.prevMuscle || "";
-      els.currLabel.value = data.currLabel || "";
-      els.currWeight.value = data.currWeight || "";
-      els.currFat.value = data.currFat || "";
-      els.currMuscle.value = data.currMuscle || "";
-    } catch (_) {
-      // Ignore invalid JSON
-    }
   }
 
   function setCardState(cardEl, pillEl, state, pillText) {
@@ -239,12 +187,9 @@
       els.validationWarning.classList.add("hidden");
       els.resultsSection.classList.add("hidden");
       els.emptyState.classList.remove("hidden");
-      if (anyFilled) {
-        // Keep silent until all 6 fields are filled unless invalid negative
-        if (allNumbers.some((n) => !Number.isNaN(n) && n < 0)) {
-          els.validationWarning.textContent = "Informe apenas valores positivos.";
-          els.validationWarning.classList.remove("hidden");
-        }
+      if (anyFilled && allNumbers.some((n) => !Number.isNaN(n) && n < 0)) {
+        els.validationWarning.textContent = "Informe apenas valores positivos.";
+        els.validationWarning.classList.remove("hidden");
       }
       return;
     }
@@ -387,92 +332,6 @@
     `;
   }
 
-  /* HISTORY */
-  function loadHistory() {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY_HISTORY);
-      if (!raw) return [];
-      const list = JSON.parse(raw);
-      return Array.isArray(list) ? list : [];
-    } catch (_) {
-      return [];
-    }
-  }
-
-  function saveHistory(list) {
-    try {
-      localStorage.setItem(STORAGE_KEY_HISTORY, JSON.stringify(list));
-    } catch (_) {
-      showToast("Não foi possível salvar no navegador.");
-    }
-  }
-
-  function escapeHtml(str) {
-    return String(str)
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;");
-  }
-
-  function renderHistory() {
-    const list = loadHistory();
-    els.historyList.innerHTML = "";
-
-    if (list.length === 0) {
-      els.historyEmpty.classList.remove("hidden");
-      els.btnClearHistory.classList.add("hidden");
-      return;
-    }
-
-    els.historyEmpty.classList.add("hidden");
-    els.btnClearHistory.classList.remove("hidden");
-
-    list.forEach((item) => {
-      const m = computeMonth(item.weight, item.fatPct, item.musclePct);
-      const li = document.createElement("li");
-      li.className = "history-item";
-      li.innerHTML = `
-        <div class="history-item-top">
-          <span class="history-date">${escapeHtml(item.label)}</span>
-          <span class="bar-total">${fmtKg(m.weight)}</span>
-        </div>
-        <div class="history-metrics">
-          <span>Músculo: <strong>${fmtKg(m.muscleKg)}</strong> (${fmtNum(m.musclePct, 1)}%)</span>
-          <span>Gordura: <strong>${fmtKg(m.fatKg)}</strong> (${fmtNum(m.fatPct, 1)}%)</span>
-        </div>
-        <div class="history-actions">
-          <button type="button" class="btn-mini" data-action="load-prev" data-id="${escapeHtml(item.id)}">Usar como Anterior</button>
-          <button type="button" class="btn-mini" data-action="load-curr" data-id="${escapeHtml(item.id)}">Usar como Atual</button>
-          <button type="button" class="btn-mini btn-mini-del" data-action="delete" data-id="${escapeHtml(item.id)}">Excluir</button>
-        </div>
-      `;
-      els.historyList.appendChild(li);
-    });
-  }
-
-  function saveCurrentToHistory() {
-    if (!lastComputed) {
-      showToast("Preencha todos os campos primeiro.");
-      return;
-    }
-    const defaults = getDefaultMonthLabels();
-    const label = els.currLabel.value.trim() || defaults.curr;
-    const entry = {
-      id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
-      label,
-      weight: lastComputed.curr.weight,
-      fatPct: lastComputed.curr.fatPct,
-      musclePct: lastComputed.curr.musclePct,
-      savedAt: new Date().toISOString(),
-    };
-    const list = loadHistory();
-    list.unshift(entry);
-    saveHistory(list.slice(0, 36));
-    renderHistory();
-    showToast(`"${label}" salvo no histórico!`);
-  }
-
   /* ACTIONS */
   function fillExample() {
     const defaults = getDefaultMonthLabels();
@@ -487,7 +346,6 @@
     els.currFat.value = "28,75";
     els.currMuscle.value = "31,25";
 
-    saveFormState();
     render();
     showToast("Exemplo preenchido!");
   }
@@ -501,36 +359,8 @@
     els.currWeight.value = "";
     els.currFat.value = "";
     els.currMuscle.value = "";
-    saveFormState();
     render();
     showToast("Campos limpos.");
-  }
-
-  function shiftMonth() {
-    const hasCurr =
-      els.currWeight.value.trim() ||
-      els.currFat.value.trim() ||
-      els.currMuscle.value.trim();
-
-    if (!hasCurr) {
-      showToast("Preencha o Mês Atual antes de avançar.");
-      return;
-    }
-
-    els.prevLabel.value = els.currLabel.value;
-    els.prevWeight.value = els.currWeight.value;
-    els.prevFat.value = els.currFat.value;
-    els.prevMuscle.value = els.currMuscle.value;
-
-    els.currLabel.value = "";
-    els.currWeight.value = "";
-    els.currFat.value = "";
-    els.currMuscle.value = "";
-
-    saveFormState();
-    render();
-    els.currWeight.focus();
-    showToast("Mês Atual movido para Mês Anterior!");
   }
 
   async function shareSummary() {
@@ -595,63 +425,14 @@
     els.currFat,
     els.currMuscle,
   ].forEach((input) => {
-    input.addEventListener("input", () => {
-      saveFormState();
-      render();
-    });
+    input.addEventListener("input", render);
   });
 
   els.btnExample.addEventListener("click", fillExample);
   els.btnEmptyExample.addEventListener("click", fillExample);
   els.btnClear.addEventListener("click", clearForm);
-  els.btnShiftMonth.addEventListener("click", shiftMonth);
   els.btnShare.addEventListener("click", shareSummary);
-  els.btnSaveHistory.addEventListener("click", saveCurrentToHistory);
-
-  els.btnClearHistory.addEventListener("click", () => {
-    saveHistory([]);
-    renderHistory();
-    showToast("Histórico apagado.");
-  });
-
-  els.historyList.addEventListener("click", (e) => {
-    const btn = e.target.closest("button[data-action]");
-    if (!btn) return;
-    const action = btn.dataset.action;
-    const id = btn.dataset.id;
-    const list = loadHistory();
-    const item = list.find((x) => x.id === id);
-
-    if (action === "delete") {
-      saveHistory(list.filter((x) => x.id !== id));
-      renderHistory();
-      showToast("Registro excluído.");
-      return;
-    }
-
-    if (!item) return;
-
-    if (action === "load-prev") {
-      els.prevLabel.value = item.label;
-      els.prevWeight.value = fmtInputValue(item.weight);
-      els.prevFat.value = fmtInputValue(item.fatPct);
-      els.prevMuscle.value = fmtInputValue(item.musclePct);
-      showToast(`"${item.label}" carregado como Mês Anterior.`);
-    } else if (action === "load-curr") {
-      els.currLabel.value = item.label;
-      els.currWeight.value = fmtInputValue(item.weight);
-      els.currFat.value = fmtInputValue(item.fatPct);
-      els.currMuscle.value = fmtInputValue(item.musclePct);
-      showToast(`"${item.label}" carregado como Mês Atual.`);
-    }
-
-    saveFormState();
-    render();
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  });
 
   /* INIT */
-  loadFormState();
   render();
-  renderHistory();
 })();
